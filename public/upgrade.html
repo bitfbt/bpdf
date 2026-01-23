@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade to Premium - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+</head>
+
+<body class="upgrade-page">
+    <div class="split-layout">
+        <!-- Left Column: Payment -->
+        <div class="split-left">
+            <div class="upgrade-header-mobile">
+                <a href="/" class="back-link">← Back</a>
+            </div>
+
+            <div class="payment-container">
+                <h1 class="payment-title">Upgrade to Premium</h1>
+
+                <div class="pricing-toggle">
+                    <div class="pricing-card active" id="monthlyCard">
+                        <div class="plan-name">Monthly</div>
+                        <div class="plan-price">$9</div>
+                    </div>
+                    <div class="pricing-card" id="yearlyCard">
+                        <div class="discount-badge">-22%</div>
+                        <div class="plan-name">Yearly</div>
+                        <div class="plan-price">$84</div>
+                        <div class="plan-sub">$7 / month</div>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <button class="pm-tab active">
+                        <img src="/icons/card-icon.png"
+                            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3YmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMSIgeT0iNCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjE2IiByeD0iMiIgcnk9IjIiLz48bGluZSB4MT0iMSIgeTI9IjEwIiB4Mj0iMjMiIHkyPSIxMCIvPjwvc3ZnPg=='"
+                            alt="Card">
+                    </button>
+                    <button class="pm-tab">
+                        <img src="/icons/paypal.png"
+                            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAzMDg3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTcuNSAxNy41SDEwLjVMMTEuNSAxMS41SDE0LjVDMTYuNSAxMS41IDE3LjUgMTAuNSAxNy41IDguNUMxNy41IDYuNSAxNi41IDUuNSAxNC41IDUuNUg5TDcuNSAxNy41WiIvPjwvc3ZnPg=='"
+                            alt="PayPal" style="height: 20px;">
+                        PayPal
+                    </button>
+                </div>
+
+                <form class="card-form" id="upgradeForm">
+                    <label>Card details</label>
+                    <div class="card-row">
+                        <div class="card-main-group">
+                            <div class="card-icon">💳</div>
+                            <input type="text" placeholder="Card number" class="card-number" value="4242 4242 4242 4242"
+                                required>
+                            <input type="text" placeholder="MM / YY" class="card-expiry" value="12 / 29" required>
+                        </div>
+                        <div class="card-cvc-group">
+                            <input type="text" placeholder="CVC" class="card-cvc" value="123" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-premium-cta">Go PRO</button>
+                </form>
+
+                <div class="trust-badges">
+                    <span>✓ Cancel anytime</span>
+                    <span>✓ Money back guarantee</span>
+                </div>
+
+                <div class="secure-footer">
+                    Secure. Private. In your control ⓘ
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Benefits -->
+        <div class="split-right">
+            <div class="benefits-container">
+                <h2>Upgrade To Pro</h2>
+
+                <ul class="benefit-list">
+                    <li>
+                        <span class="check">✓</span>
+                        <div class="benefit-text">Full access to Beyond PDF AI tools</div>
+                    </li>
+                    <li>
+                        <span class="check">✓</span>
+                        <div class="benefit-text">Unlimited document processing</div>
+                    </li>
+                    <li>
+                        <span class="check">✓</span>
+                        <div class="benefit-text">No Ads</div>
+                    </li>
+                    <li>
+                        <span class="check">✓</span>
+                        <div class="benefit-text">Customer support</div>
+                    </li>
+                </ul>
+
+                <div class="decorative-circles">
+                    <div class="circle c1"></div>
+                    <div class="circle c2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { authService } from './js/core/auth-service.js';
+
+        // Init Auth
+        authService.init();
+
+        // Toggle Logic
+        document.getElementById('monthlyCard').addEventListener('click', function () {
+            this.classList.add('active');
+            document.getElementById('yearlyCard').classList.remove('active');
+        });
+
+        document.getElementById('yearlyCard').addEventListener('click', function () {
+            this.classList.add('active');
+            document.getElementById('monthlyCard').classList.remove('active');
+        });
+
+        // Form Submit
+        const form = document.getElementById('upgradeForm');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+
+            if (!authService.user) {
+                alert('Please log in to upgrade.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Processing...';
+
+            // Simulate delay
+            await new Promise(r => setTimeout(r, 1000));
+
+            try {
+                // Determine Plan (Mock logic based on toggle)
+                const isYearly = document.getElementById('yearlyCard').classList.contains('active');
+                const planId = isYearly ? 'pro_yearly' : 'pro_monthly';
+
+                const response = await fetch('/api/subscription/activate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: authService.user.id,
+                        planId: planId
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Upgrade Successful! Welcome to PRO.');
+                    window.location.href = '/settings.html';
+                } else {
+                    throw new Error('Upgrade failed');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Payment failed. Please try again.');
+                btn.disabled = false;
+                btn.innerText = 'Go PRO';
+            }
+        });
+    </script>
+</body>
+
+</html>

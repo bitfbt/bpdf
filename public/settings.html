@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+</head>
+
+<body class="settings-page">
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-actions">
+                <a href="/contact.html" class="nav-item"
+                    style="color: #666; text-decoration: none; margin-right: 20px;">Contact Us</a>
+                <a href="/settings.html" id="accountLink" class="nav-item hidden"
+                    style="font-weight:bold; color: var(--primary-color); margin-right: 20px; text-decoration: none;">Account</a>
+                <button id="loginBtn" class="btn btn-primary" style="margin-left: 10px;">Login</button>
+                <button id="logoutBtn" class="btn btn-secondary hidden" style="margin-left: 10px;">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="settings-container">
+        <aside class="settings-sidebar">
+            <h2>Settings</h2>
+            <nav class="settings-nav">
+                <a href="#account" class="settings-nav-item active">
+                    <span class="icon">👤</span> Account
+                </a>
+                <a href="#payment" class="settings-nav-item">
+                    <span class="icon">💳</span> Payment
+                </a>
+                <a href="#membership" class="settings-nav-item">
+                    <span class="icon">🎖️</span> Membership
+                </a>
+            </nav>
+            <button id="sidebarLogoutBtn" class="btn btn-outline-primary" style="margin-top: auto; width: 100%;">LOG
+                OUT</button>
+        </aside>
+
+        <main class="settings-content">
+            <!-- Account Section -->
+            <div id="account" class="settings-section">
+                <h3>Account</h3>
+                <p class="section-desc">Have a better experience on Beyond PDF by keeping your information up-to-date.
+                </p>
+
+                <div class="form-group">
+                    <label>Email address</label>
+                    <input type="email" id="settingsEmail" class="form-control" readonly>
+                </div>
+
+                <p class="info-text">You will receive important product updates and essential account notifications,
+                    including payment receipts.</p>
+            </div>
+
+            <!-- Payment Section -->
+            <div id="payment" class="settings-section hidden">
+                <h3>Payment Method</h3>
+                <p class="section-desc">Save time by keeping a current credit card on file for your subscription.</p>
+
+                <div id="noPaymentMethod" class="payment-card-placeholder">
+                    <p>No payment methods saved.</p>
+                    <button id="addPaymentBtn" class="btn btn-primary" style="margin-top: 16px;">Add Payment
+                        Method</button>
+                </div>
+
+                <div id="savedPaymentMethod" class="membership-info hidden"
+                    style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <span style="font-size: 24px;">💳</span>
+                        <div>
+                            <p style="font-weight: 600; margin: 0;">Visa ending in 4242</p>
+                            <p style="font-size: 14px; margin: 4px 0 0; color: #666;">Expires 12/2028</p>
+                        </div>
+                    </div>
+                    <button class="btn-outline-primary" style="padding: 8px 16px; font-size: 14px;">Remove</button>
+                </div>
+            </div>
+
+            <!-- Membership Section -->
+            <div id="membership" class="settings-section hidden">
+                <h3>Membership</h3>
+                <p class="section-desc">Manage your subscription plan and billing.</p>
+
+                <div class="membership-info">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                        <div>
+                            <label style="margin-bottom: 4px;">Current Plan</label>
+                            <p id="currentPlanDisplay"
+                                style="font-size: 18px; font-weight: 600; color: var(--primary-color);">
+                                Loading...</p>
+                        </div>
+                        <div id="upgradeContainer" class="hidden">
+                            <button id="upgradeToProBtn" class="btn btn-primary">Upgrade to PRO ($10/mo)</button>
+                        </div>
+                        <div id="cancelContainer" class="hidden">
+                            <button id="cancelSubscriptionBtn" class="btn btn-danger">Cancel Subscription</button>
+                        </div>
+                    </div>
+
+                    <label style="margin-bottom: 4px;">Expiration</label>
+                    <p id="planExpiryDisplay" style="font-size: 16px;">N/A</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Add Payment Method</h2>
+                <button class="modal-close" id="closePaymentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" class="form-control" placeholder="0000 0000 0000 0000">
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Expiration</label>
+                        <input type="text" class="form-control" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>CVC</label>
+                        <input type="text" class="form-control" placeholder="123">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelPaymentBtn">Cancel</button>
+                <button class="btn-primary" id="savePaymentBtn">Save Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load scripts -->
+    <script type="module">
+        import { authService } from './js/core/auth-service.js';
+        import { subscriptionService } from './js/core/subscription-service.js';
+
+        // Initialize Auth
+        authService.init();
+
+        // Handle logout
+        document.getElementById('logoutBtn').addEventListener('click', () => authService.logout());
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', () => {
+            authService.logout();
+            window.location.href = '/';
+        });
+
+        // Tab Switching
+        document.querySelectorAll('.settings-nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.settings-nav-item').forEach(nav => nav.classList.remove('active'));
+                document.querySelectorAll('.settings-section').forEach(sec => sec.classList.add('hidden'));
+
+                item.classList.add('active');
+                const targetId = item.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+
+        // Payment Logic
+        const paymentModal = document.getElementById('paymentModal');
+        const showPaymentModal = () => paymentModal.classList.remove('hidden');
+        const hidePaymentModal = () => paymentModal.classList.add('hidden');
+
+        const addPaymentBtn = document.getElementById('addPaymentBtn');
+        if (addPaymentBtn) addPaymentBtn.addEventListener('click', showPaymentModal);
+
+        const closePaymentModalBtn = document.getElementById('closePaymentModal');
+        if (closePaymentModalBtn) closePaymentModalBtn.addEventListener('click', hidePaymentModal);
+
+        const cancelPaymentBtn = document.getElementById('cancelPaymentBtn');
+        if (cancelPaymentBtn) cancelPaymentBtn.addEventListener('click', hidePaymentModal);
+
+        const savePaymentBtn = document.getElementById('savePaymentBtn');
+        if (savePaymentBtn) {
+            savePaymentBtn.addEventListener('click', () => {
+                // Mock Save
+                hidePaymentModal();
+                document.getElementById('noPaymentMethod').classList.add('hidden');
+                document.getElementById('savedPaymentMethod').classList.remove('hidden');
+                alert('Payment method saved successfully!');
+            });
+        }
+
+        // Membership Logic - Upgrade and Cancel
+        async function updateSubscription(planId) {
+            try {
+                const userId = authService.user?.id;
+                if (!userId) return;
+
+                const response = await fetch('/api/subscription/activate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, planId })
+                });
+
+                if (response.ok) {
+                    const action = planId === 'free' ? 'Cancelled subscription' : 'Upgraded to PRO';
+                    alert(`${action} successfully!`);
+                    window.location.reload();
+                } else {
+                    alert('Action failed. Please try again.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error updating plan.');
+            }
+        }
+
+        const upgradeBtn = document.getElementById('upgradeToProBtn');
+        if (upgradeBtn) {
+            upgradeBtn.innerText = 'Upgrade to PRO ($9/mo)';
+            upgradeBtn.addEventListener('click', () => {
+                window.location.href = '/upgrade.html';
+            });
+        }
+
+        const cancelSubBtn = document.getElementById('cancelSubscriptionBtn');
+        if (cancelSubBtn) {
+            cancelSubBtn.addEventListener('click', async () => {
+                if (confirm('Are you sure you want to cancel your PRO subscription? You will lose access to premium features.')) {
+                    await updateSubscription('free');
+                }
+            });
+        }
+
+        // Populate Data when Authenticated
+        const checkAuth = setInterval(async () => {
+            if (authService.isAuthenticated) {
+                clearInterval(checkAuth);
+                document.getElementById('settingsEmail').value = authService.user.email;
+
+                // Fetch Subscription Info
+                const status = await subscriptionService.checkStatus();
+                const planDisplay = document.getElementById('currentPlanDisplay');
+                const upgradeContainer = document.getElementById('upgradeContainer');
+                const cancelContainer = document.getElementById('cancelContainer');
+
+                if (status.plan) {
+                    if (status.plan === 'free') {
+                        planDisplay.innerText = 'Basic PDF Editor (Free)';
+                        upgradeContainer.classList.remove('hidden');
+                        cancelContainer.classList.add('hidden');
+                    } else {
+                        planDisplay.innerText = 'AI Feature (PRO Subscription)';
+                        upgradeContainer.classList.add('hidden');
+                        cancelContainer.classList.remove('hidden');
+                    }
+                } else {
+                    planDisplay.innerText = 'None';
+                    upgradeContainer.classList.remove('hidden');
+                    cancelContainer.classList.add('hidden');
+                }
+
+                if (status.expiresAt) {
+                    document.getElementById('planExpiryDisplay').innerText = new Date(status.expiresAt).toLocaleDateString();
+                }
+            } else if (authService.session === null && document.readyState === 'complete') {
+                // Not logged in
+            }
+        }, 500);
+
+    </script>
+</body>
+
+</html>

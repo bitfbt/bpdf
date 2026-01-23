@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock PDF - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+    <!-- Removed pdf-lib as we now use backend for unlocking -->
+    <style>
+        .tool-container {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .upload-area {
+            border: 2px dashed #0096fd;
+            border-radius: 12px;
+            padding: 60px;
+            text-align: center;
+            background: #f8fbff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #eef6ff;
+        }
+
+        .password-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-actions">
+                <a href="/compress-security.html" class="nav-item" style="color: #666; text-decoration: none;">← Back to
+                    Tools</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="tool-container">
+        <div class="tool-header">
+            <h1>Unlock PDF</h1>
+            <p>Remove password security from your PDF files</p>
+        </div>
+
+        <div id="uploadZone" class="upload-area">
+            <div style="font-size: 48px; margin-bottom: 20px;">🔓</div>
+            <h3>Click to upload or drag PDF here</h3>
+            <p>Select the password-protected PDF you want to unlock</p>
+            <input type="file" id="fileInput" accept=".pdf" hidden>
+        </div>
+
+        <div id="passwordZone" class="password-section hidden">
+            <h3 style="margin-top: 0;">Enter Password</h3>
+            <p style="color: #666; margin-bottom: 20px;">Enter the current open password to unlock this document.</p>
+
+            <div id="passwordFormContainer">
+                <form id="passwordForm"
+                    onsubmit="event.preventDefault(); document.getElementById('unlockBtn').click();">
+                    <div class="form-group">
+                        <input type="password" id="pdfPassword" class="form-control" placeholder="Enter PDF Password"
+                            style="max-width: 400px; padding: 12px;" autocomplete="current-password">
+                    </div>
+                </form>
+            </div>
+
+            <div id="errorMessage" style="color: #dc3545; margin-top: 10px; display: none;"></div>
+
+            <div style="margin-top: 20px;">
+                <button id="unlockBtn" class="btn btn-primary">Unlock PDF</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { authService } from './js/core/auth-service.js';
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const passwordZone = document.getElementById('passwordZone');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const pdfPasswordInput = document.getElementById('pdfPassword');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let currentFile = null;
+
+        // Upload Handling
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = '#eef6ff';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.background = '#f8fbff';
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = '#f8fbff';
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (file.type !== 'application/pdf') {
+                alert('Please select a PDF file.');
+                return;
+            }
+            currentFile = file;
+            uploadZone.classList.add('hidden');
+            passwordZone.classList.remove('hidden');
+            pdfPasswordInput.focus();
+        }
+
+        unlockBtn.addEventListener('click', async () => {
+            const password = pdfPasswordInput.value;
+            if (!password) {
+                showError('Please enter the password.');
+                return;
+            }
+
+            try {
+                unlockBtn.innerText = 'Unlocking...';
+                unlockBtn.disabled = true;
+                showError('');
+
+                const formData = new FormData();
+                formData.append('file', currentFile);
+                formData.append('password', password);
+
+                // Use new backend API for robust unlocking
+                const response = await fetch('/api/pdf/unlock', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Unlock failed');
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `unlocked_${currentFile.name}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                // Reset UI
+                alert('PDF unlocked successfully!');
+                window.location.reload();
+
+            } catch (err) {
+                console.error(err);
+                showError(err.message || 'Error unlocking PDF.');
+                unlockBtn.innerText = 'Unlock PDF';
+                unlockBtn.disabled = false;
+            }
+        });
+
+        function showError(msg) {
+            errorMessage.innerText = msg;
+            errorMessage.style.display = msg ? 'block' : 'none';
+        }
+    </script>
+</body>
+
+</html>

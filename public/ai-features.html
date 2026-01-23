@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Features - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links">
+                <!-- Clean nav - no dropdowns -->
+            </div>
+            <div class="nav-actions">
+                <a href="/" class="nav-item" style="color: #666; text-decoration: none; margin-right: 20px;">← Back to
+                    Home</a>
+                <a href="/contact.html" class="nav-item"
+                    style="color: #666; text-decoration: none; margin-right: 20px;">Contact Us</a>
+                <a href="/settings.html" id="accountLink" class="nav-item hidden"
+                    style="font-weight:bold; color: var(--primary-color); margin-right: 20px; text-decoration: none;">Account</a>
+                <button id="loginBtn" class="btn btn-primary" style="margin-left: 10px;">Login</button>
+                <button id="logoutBtn" class="btn btn-secondary hidden" style="margin-left: 10px;">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero-section"
+        style="min-height: calc(100vh - 80px); display: flex; flex-direction: column; justify-content: flex-start; padding-top: 40px;">
+        <h1 class="hero-title">Pro AI Features</h1>
+        <p class="hero-subtitle">Unlock the power of AI for your documents</p>
+
+        <div class="hero-tools-section">
+            <div class="hero-tiles-grid">
+                <!-- 1. Privacy Guard -->
+                <div class="hero-tile hero-tile-premium" data-destination="/privacy-guard.html">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/PrivacyGuard.png" alt="Privacy Guard">
+                    </div>
+                    <span>Privacy Guard</span>
+                </div>
+                <!-- 2. Executive Summarizer -->
+                <div class="hero-tile hero-tile-premium" onclick="location.href='/upgrade.html'">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/ExecutiveSummarizer.png" alt="Executive Summarizer">
+                    </div>
+                    <span>Executive Summarizer</span>
+                </div>
+                <!-- 3. Auto-Format Pro -->
+                <div class="hero-tile hero-tile-premium" onclick="location.href='/upgrade.html'">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/AutoFormatPro.png" alt="Auto-Format Pro">
+                    </div>
+                    <span>Auto-Format Pro</span>
+                </div>
+                <!-- 4. Global PDF Translator -->
+                <div class="hero-tile hero-tile-premium" onclick="location.href='/upgrade.html'">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/GlobalTranslator.png" alt="Global PDF Translator">
+                    </div>
+                    <span>Global PDF Translator</span>
+                </div>
+                <!-- 5. Presentation Builder -->
+                <div class="hero-tile hero-tile-premium" onclick="location.href='/upgrade.html'">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/PresentationBuilder.png" alt="Presentation Builder">
+                    </div>
+                    <span>Presentation Builder</span>
+                </div>
+                <!-- 6. Smart Tutor Mode -->
+                <div class="hero-tile hero-tile-premium" onclick="location.href='/upgrade.html'">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/SmartTutor.png" alt="Smart Tutor Mode">
+                    </div>
+                    <span>Smart Tutor Mode</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reuse Login Modal from index.html (structure needs to be present for authService) -->
+    <!-- Ideally authService should create it, but for now I'll duplicate the hidden modal structure to avoid rewriting auth-service.js which looks for IDs -->
+    <div id="loginModal" class="modal hidden" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);">
+        <div class="modal-content password-modal-content">
+            <button class="modal-close" id="closeLoginModal"
+                style="position: absolute; top: 15px; right: 15px;">&times;</button>
+
+            <div class="lock-icon-container">
+                <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+
+            <h3 class="password-modal-title" style="text-align: center; margin-bottom: 24px;">Welcome Back</h3>
+
+            <div class="modal-body" style="padding: 0;">
+                <button id="googleLoginBtn" class="btn-oauth"
+                    style="width: 100%; padding: 12px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 12px; background: white; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.2s;">
+                    <svg width="20" height="20" viewBox="0 0 48 48">
+                        <path fill="#EA4335"
+                            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4"
+                            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                        <path fill="#FBBC05"
+                            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853"
+                            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    </svg>
+                    Continue with Google
+                </button>
+
+                <div style="display: flex; align-items: center; margin: 20px 0;">
+                    <div style="flex: 1; height: 1px; background: #eee;"></div>
+                    <span style="padding: 0 12px; color: #999; font-size: 13px;">OR</span>
+                    <div style="flex: 1; height: 1px; background: #eee;"></div>
+                </div>
+
+                <form id="emailLoginForm">
+                    <div style="margin-bottom: 16px;">
+                        <input type="email" id="loginEmail" required autocomplete="username" placeholder="Email address"
+                            class="password-modal-input">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            placeholder="Password" class="password-modal-input">
+                    </div>
+                    <button type="submit" class="btn-unlock" style="width: 100%; margin-bottom: 16px;">
+                        Sign In
+                    </button>
+                </form>
+
+                <p style="text-align: center; margin-top: 0; font-size: 14px; color: #666;">
+                    Don't have an account?
+                    <a href="#" id="showSignupLink"
+                        style="color: #5b4ddb; text-decoration: none; font-weight: 500;">Sign up</a>
+                </p>
+
+                <form id="emailSignupForm" class="hidden">
+                    <div style="margin-bottom: 16px;">
+                        <input type="email" id="signupEmail" required autocomplete="username"
+                            placeholder="Email address" class="password-modal-input">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password"
+                            placeholder="Create password" class="password-modal-input">
+                    </div>
+                    <button type="submit" class="btn-unlock" style="width: 100%; margin-bottom: 16px;">
+                        Create Account
+                    </button>
+                    <p style="text-align: center; margin-top: 0; font-size: 14px; color: #666;">
+                        Already have an account?
+                        <a href="#" id="showLoginLink"
+                            style="color: #5b4ddb; text-decoration: none; font-weight: 500;">Sign in</a>
+                    </p>
+                </form>
+
+                <div id="authMessage"
+                    style="margin-top: 16px; padding: 10px; border-radius: 6px; display: none; font-size: 14px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import { authService } from './js/core/auth-service.js';
+        import { subscriptionService } from './js/core/subscription-service.js';
+
+        // Initialize Auth
+        authService.init();
+
+        // Handle Feature Clicks
+        document.addEventListener('DOMContentLoaded', () => {
+            const tiles = document.querySelectorAll('.hero-tile-premium');
+
+            tiles.forEach(tile => {
+                tile.addEventListener('click', async (e) => {
+                    e.preventDefault(); // Prevent default if it was a link
+
+                    // Simple Auth Check
+                    if (!authService.user) {
+                        authService.login(); // Show modal
+                        return;
+                    }
+
+                    // Subscription Check
+                    const btn = e.currentTarget;
+                    const originalText = btn.style.opacity;
+                    btn.style.opacity = '0.7'; // Visual feedback
+
+                    try {
+                        const status = await subscriptionService.checkStatus();
+
+                        if (status.hasActiveSubscription) {
+                            // Go to feature
+                            const destination = btn.dataset.destination || '/privacy-guard.html'; // Default to PG for now
+                            window.location.href = destination;
+                        } else {
+                            // Go to upgrade
+                            window.location.href = '/upgrade.html';
+                        }
+                    } catch (error) {
+                        console.error('Access check failed', error);
+                        window.location.href = '/upgrade.html'; // Fallback
+                    } finally {
+                        btn.style.opacity = originalText;
+                    }
+                });
+
+                // Remove onclick attribute to prevent conflict
+                tile.removeAttribute('onclick');
+            });
+        });
+    </script>
+</body>
+
+</html>

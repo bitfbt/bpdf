@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Guard - Beyond PDF</title>
+    <link rel="stylesheet" href="/style.css">
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+    <style>
+        .merge-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        .merge-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .merge-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .merge-header .back-btn {
+            padding: 10px 20px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .merge-header .back-btn:hover {
+            background: #555;
+        }
+
+        .merge-container {
+            max-width: 95%;
+            width: 95%;
+            margin: 20px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .merge-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .merge-dropzone {
+            border: 2px dashed #0096fd;
+            border-radius: 10px;
+            padding: 25px 30px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.3s;
+            margin: 20px 30px;
+        }
+
+        .merge-dropzone:hover,
+        .merge-dropzone.dragover {
+            background: #e8f4ff;
+            border-color: #0066cc;
+        }
+
+        .merge-dropzone .icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .merge-dropzone h2 {
+            margin: 0 0 4px 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .merge-dropzone p {
+            margin: 0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .merge-thumbnails-container {
+            padding: 20px 30px 30px;
+        }
+
+        .merge-thumbnails-container h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .merge-thumbnails-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+            min-height: 150px;
+        }
+
+        .merge-thumb-item {
+            position: relative;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: default;
+            /* Changed from grab since order might not matter as much for single file, but keeping consistency */
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .merge-thumb-item .thumb-preview {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .merge-thumb-item .thumb-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .merge-thumb-item .thumb-name {
+            font-size: 12px;
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .merge-thumb-item .thumb-remove {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 28px;
+            height: 28px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+        }
+
+        .merge-footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .merge-footer .file-count {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .merge-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #0096fd, #0066cc);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .merge-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 150, 253, 0.4);
+        }
+
+        .merge-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body class="merge-page">
+    <header class="merge-header">
+        <h1>
+            <img src="/icons/logo.png" alt="Beyond PDF"
+                style="height: 56px; width: auto; margin-right: 12px; vertical-align: middle;"> is
+            Privacy Guard
+        </h1>
+        <a href="/" class="back-btn">← Back to Home</a>
+    </header>
+
+    <div class="merge-container">
+        <div class="merge-card">
+            <div class="merge-dropzone" id="dropZone">
+                <div class="icon">🛡️</div>
+                <h2>Drop PDF to Redact</h2>
+                <p>Securely redact sensitive information from your documents</p>
+                <input type="file" id="fileInput" accept=".pdf" hidden>
+            </div>
+
+            <div class="merge-thumbnails-container" id="thumbnailsContainer" style="display: none;">
+                <h3><span>📄</span> Selected Document</h3>
+                <div class="merge-thumbnails-grid" id="fileList"></div>
+            </div>
+
+            <div class="merge-footer">
+                <span class="file-count" id="fileCount">0 files selected</span>
+                <button class="merge-btn" id="actionBtn" disabled>Redact & Download</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { authService } from './js/core/auth-service.js';
+        import * as pdfjsLib from '/lib/pdfjs/pdf.min.mjs';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs';
+
+        class PrivacyGuardPage {
+            constructor() {
+                this.files = [];
+                this.dropZone = document.getElementById('dropZone');
+                this.fileInput = document.getElementById('fileInput');
+                this.fileList = document.getElementById('fileList');
+                this.thumbnailsContainer = document.getElementById('thumbnailsContainer');
+                this.actionBtn = document.getElementById('actionBtn');
+                this.fileCount = document.getElementById('fileCount');
+
+                this.init();
+            }
+
+            async init() {
+                authService.init();
+                await this.checkAccess();
+                this.bindEvents();
+            }
+
+            async checkAccess() {
+                // Determine if we need to gate access
+                // For now, consistent with previous implementation
+                await new Promise(r => setTimeout(r, 500));
+                if (!authService.user) {
+                    // In dev/demo flow, might just allow or redirect. 
+                    // Since user asked for UI update, we assume auth flow works as intended or via redirect handled elsewhere.
+                    // But we should probably redirect if strict.
+                    // window.location.href = '/ai-features.html'; 
+                }
+            }
+
+            bindEvents() {
+                this.dropZone.addEventListener('click', () => this.fileInput.click());
+                this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+
+                this.dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.dropZone.classList.add('dragover');
+                });
+                this.dropZone.addEventListener('dragleave', () => {
+                    this.dropZone.classList.remove('dragover');
+                });
+                this.dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.dropZone.classList.remove('dragover');
+                    this.handleFileSelect({ target: { files: e.dataTransfer.files } });
+                });
+
+                this.actionBtn.addEventListener('click', () => this.doRedact());
+            }
+
+            async handleFileSelect(e) {
+                const newFiles = Array.from(e.target.files || []);
+                if (newFiles.length === 0) return;
+
+                // For Privacy Guard, we might only want 1 file at a time usually
+                // But let's handle the first one effectively
+                this.files = [newFiles[0]]; // Replace existing selection
+
+                const file = this.files[0];
+                const thumbnail = await this.generateThumbnail(file);
+                this.files[0].thumbnail = thumbnail;
+
+                this.updateUI();
+                this.fileInput.value = '';
+            }
+
+            async generateThumbnail(file) {
+                if (file.type === 'application/pdf') {
+                    try {
+                        const arrayBuffer = await file.arrayBuffer();
+                        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                        const page = await pdf.getPage(1);
+                        const viewport = page.getViewport({ scale: 0.4 });
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        const ctx = canvas.getContext('2d');
+
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+                        return canvas.toDataURL('image/png');
+                    } catch (error) {
+                        console.warn('PDF thumbnail failed:', error);
+                        return null;
+                    }
+                }
+                return null;
+            }
+
+            updateUI() {
+                this.thumbnailsContainer.style.display = this.files.length > 0 ? 'block' : 'none';
+                this.fileCount.textContent = `${this.files.length} file selected`;
+                this.actionBtn.disabled = this.files.length === 0;
+
+                if (this.files.length === 0) {
+                    this.fileList.innerHTML = '';
+                    return;
+                }
+
+                const item = this.files[0];
+                this.fileList.innerHTML = `
+                    <div class="merge-thumb-item">
+                        <div class="thumb-preview">
+                             ${item.thumbnail
+                        ? `<img src="${item.thumbnail}" alt="${item.name}">`
+                        : `<span style="font-size: 48px;">📄</span>`}
+                        </div>
+                        <div class="thumb-name" title="${item.name}">${item.name}</div>
+                        <button class="thumb-remove" title="Remove">×</button>
+                    </div>
+                `;
+
+                this.fileList.querySelector('.thumb-remove').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.files = [];
+                    this.updateUI();
+                });
+            }
+
+            async doRedact() {
+                if (this.files.length === 0) return;
+
+                this.actionBtn.disabled = true;
+                this.actionBtn.textContent = 'Processing...';
+
+                // Placeholder for actual redaction logic
+                setTimeout(() => {
+                    alert('Redaction feature coming soon! This is a UI demo.');
+                    this.actionBtn.disabled = false;
+                    this.actionBtn.textContent = 'Redact & Download';
+                }, 1000);
+            }
+        }
+
+        new PrivacyGuardPage();
+    </script>
+</body>
+
+</html>

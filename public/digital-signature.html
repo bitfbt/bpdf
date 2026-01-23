@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signature - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module">
+        import * as pdfjsLib from '/lib/pdfjs/pdf.min.mjs';
+        window.pdfjsLib = pdfjsLib;
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs';
+    </script>
+    <style>
+        .page-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:hover {
+            border-color: #0096fd;
+        }
+
+        .mode-tab.active {
+            border-color: #0096fd;
+            background: #e8f4fd;
+        }
+
+        .mode-tab .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .mode-tab .label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .upload-zone {
+            border: 3px dashed #0096fd;
+            border-radius: 16px;
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f8fafc 0%, #e8f4fd 100%);
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+
+        .upload-zone:hover {
+            border-color: #0077cc;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d0e8fa 100%);
+        }
+
+        .upload-zone .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .sign-layout {
+            display: grid;
+            grid-template-columns: 2fr 350px;
+            gap: 32px;
+        }
+
+        .pdf-preview-container {
+            background: #f0f0f0;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .pdf-preview-container h3 {
+            margin: 0 0 12px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .pdf-canvas-wrapper {
+            position: relative;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: crosshair;
+        }
+
+        #pdfCanvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        .signature-preview {
+            position: absolute;
+            /* border: 2px solid #0096fd; Removed */
+            background: rgba(232, 244, 253, 0.9);
+            padding: 8px 12px;
+            border-radius: 8px;
+            /* Slightly rounder */
+            pointer-events: auto;
+            /* Allow hover for tooltip */
+            font-size: 10px;
+            line-height: 1.4;
+            min-width: 150px;
+            display: flex;
+            /* Flex layout for Icon + Text */
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            /* Subtle shadow instead of border */
+            cursor: help;
+            /* Indicate tooltip */
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            /* Smooth transition */
+        }
+
+        .signature-preview .header {
+            color: #0077cc;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .signature-preview .info {
+            color: #333;
+        }
+
+        .sign-options-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: #0096fd;
+            outline: none;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0096fd, #0077cc);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 150, 253, 0.4);
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 24px;
+            padding: 20px;
+            background: #e8fdf0;
+            border-radius: 12px;
+            border: 2px solid #00cc66;
+            text-align: center;
+        }
+
+        .result-section h3 {
+            margin: 0 0 8px 0;
+            color: #00aa55;
+        }
+
+        .placement-hint {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .page-nav {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+
+        .page-nav button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .page-nav button:hover {
+            background: #f0f0f0;
+        }
+
+        .page-nav span {
+            padding: 6px 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-actions">
+                <a href="/compress-security.html" style="color: #666; text-decoration: none;">← Back to PDF Security
+                    Tools</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <div class="icon">🔐</div>
+            <h1>Digital Signature</h1>
+            <p>Click on the PDF preview to place your signature</p>
+        </div>
+
+        <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="sign">
+                <div class="icon">✍️</div>
+                <div class="label">Sign PDF</div>
+            </button>
+            <button class="mode-tab" data-mode="verify">
+                <div class="icon">🔍</div>
+                <div class="label">Verify Signature</div>
+            </button>
+        </div>
+
+        <!-- Sign Mode -->
+        <div id="signMode">
+            <div class="upload-zone" id="signUpload">
+                <div class="icon">📄</div>
+                <p><strong>Click to upload PDF</strong> to sign</p>
+                <input type="file" id="signFileInput" accept="application/pdf" hidden>
+            </div>
+
+            <div id="signWorkspace" class="hidden">
+                <div class="sign-layout">
+                    <div class="pdf-preview-container">
+                        <h3>📄 Click to place signature</h3>
+                        <div class="pdf-canvas-wrapper" id="canvasWrapper">
+                            <canvas id="pdfCanvas"></canvas>
+                            <div class="signature-preview hidden" id="signaturePreview">
+                                <div class="header">Digitally Signed</div>
+                                <div class="info" id="previewInfo">By: Name<br>Date: Jan 1, 2024</div>
+                            </div>
+                        </div>
+                        <div class="page-nav">
+                            <button id="prevPage">← Prev</button>
+                            <span id="pageInfo">Page 1 of 1</span>
+                            <button id="nextPage">Next →</button>
+                        </div>
+                    </div>
+
+                    <div class="sign-options-panel">
+                        <div class="placement-hint">
+                            👆 Click on the PDF to position your signature
+                        </div>
+
+                        <div class="form-group">
+                            <label>Your Name *</label>
+                            <input type="text" id="signerName" placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="signerEmail" placeholder="john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Reason (optional)</label>
+                            <input type="text" id="signReason" placeholder="Document approval">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Signature Size</label>
+                            <input type="range" id="signScale" min="0.5" max="2.0" step="0.1" value="1.0"
+                                style="width: 100%;">
+                            <div style="text-align: right; font-size: 12px; color: #666;" id="scaleValue">100%</div>
+                        </div>
+
+                        <button class="action-btn" id="signBtn" disabled>Place Signature First</button>
+                    </div>
+                </div>
+
+                <div class="result-section hidden" id="signResult">
+                    <h3>✅ PDF Signed Successfully!</h3>
+                    <p style="color: #666;">Your document has been digitally signed.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verify Mode -->
+        <div id="verifyMode" class="hidden">
+            <div class="upload-zone" id="verifyUpload">
+                <div class="icon">🔍</div>
+                <p><strong>Click to upload PDF</strong> to verify</p>
+                <input type="file" id="verifyFileInput" accept="application/pdf" hidden>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        let signFile = null;
+        let pdfDoc = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        let scale = 1;
+        let pdfViewport = null;
+        let signaturePos = null;
+        let signatureScale = 1.0;
+
+        const canvas = document.getElementById('pdfCanvas');
+        const ctx = canvas.getContext('2d');
+        const signaturePreview = document.getElementById('signaturePreview');
+
+        // Mode switching
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const mode = tab.dataset.mode;
+                document.getElementById('signMode').classList.toggle('hidden', mode !== 'sign');
+                document.getElementById('verifyMode').classList.toggle('hidden', mode !== 'verify');
+            });
+        });
+
+        // Sign upload
+        const signUpload = document.getElementById('signUpload');
+        const signFileInput = document.getElementById('signFileInput');
+        signUpload.addEventListener('click', () => signFileInput.click());
+        signFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            signFile = file;
+            signUpload.classList.add('hidden');
+            document.getElementById('signWorkspace').classList.remove('hidden');
+
+            // Load PDF preview
+            const arrayBuffer = await file.arrayBuffer();
+            pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            totalPages = pdfDoc.numPages;
+            renderPage(currentPage);
+        });
+
+        async function renderPage(pageNum) {
+            const page = await pdfDoc.getPage(pageNum);
+            pdfViewport = page.getViewport({ scale: 1 });
+
+            // Scale to fit container with minimum of 1.5 for quality
+            const containerWidth = document.getElementById('canvasWrapper').offsetWidth - 4;
+            scale = Math.max(1.5, containerWidth / pdfViewport.width);
+            const scaledViewport = page.getViewport({ scale });
+
+            canvas.width = scaledViewport.width;
+            canvas.height = scaledViewport.height;
+
+            await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+            document.getElementById('pageInfo').textContent = `Page ${pageNum} of ${totalPages}`;
+
+            // Reset signature position when changing pages
+            signaturePreview.classList.add('hidden');
+            signaturePos = null;
+            updateSignButton();
+        }
+
+        // Page navigation
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; renderPage(currentPage); }
+        });
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (currentPage < totalPages) { currentPage++; renderPage(currentPage); }
+        });
+
+        // Scale Slider
+        document.getElementById('signScale').addEventListener('input', (e) => {
+            signatureScale = parseFloat(e.target.value);
+            document.getElementById('scaleValue').textContent = Math.round(signatureScale * 100) + '%';
+
+            // Update preview visual scale
+            signaturePreview.style.transform = `scale(${signatureScale})`;
+            signaturePreview.style.transformOrigin = 'top left';
+
+            // Update position object if it exists
+            if (signaturePos) {
+                signaturePos.width = 200 * signatureScale;
+                signaturePos.height = 60 * signatureScale;
+            }
+        });
+
+        // Click to place signature
+        document.getElementById('canvasWrapper').addEventListener('click', (e) => {
+            if (!pdfViewport) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Position signature preview (Center on click)
+            // Default 200x60, scaled
+            const width = 200 * signatureScale;
+            const height = 60 * signatureScale;
+
+            const visualX = x - (width / 2); // Center X
+            const visualY = y - (height / 2); // Center Y
+
+            signaturePreview.style.left = visualX + 'px';
+            signaturePreview.style.top = visualY + 'px';
+            signaturePreview.classList.remove('hidden');
+
+            // Apply current scale
+            signaturePreview.style.transform = `scale(${signatureScale})`;
+            signaturePreview.style.transformOrigin = 'top left';
+
+            // Store position (convert to PDF coordinates)
+            // pdfX = visualX * (original_width / visual_width)
+            const pdfX = visualX * (pdfViewport.width / rect.width);
+
+            // pdfY = (visual_height - visualY) * (original_height / visual_height)
+            // Note: Canvas Y spans from top (0) to bottom (height)
+            // PDF Y spans from bottom (0) to top (height)
+            // So pdfY corresponds to the bottom-left of the PDF coordinate system
+            // But we need to pass the Y coordinate that corresponds to the TOP-LEFT of the signature box in PDF space?
+            // Actually, frontend calculate pdfY as distance from BOTTOM of page to the point `y`.
+            // logic: `(rect.height - visualY)` is distance from bottom of canvas.
+            // scaled to PDF: `... * ratio`.
+            // Use visualY which is the TOP edge of the box.
+            const pdfY = (rect.height - visualY) * (pdfViewport.height / rect.height);
+
+            signaturePos = {
+                page: currentPage,
+                x: pdfX,
+                y: pdfY,
+                width: width,
+                height: height
+            };
+
+            updatePreviewInfo();
+            updateSignButton();
+        });
+
+        function updatePreviewInfo() {
+            const name = document.getElementById('signerName').value || 'Your Name';
+            const email = document.getElementById('signerEmail').value || 'email@example.com';
+            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+            const preview = document.getElementById('signaturePreview');
+            preview.innerHTML = `
+                <div style="font-size: 24px; filter: grayscale(100%) brightness(0) sepia(1) hue-rotate(190deg) saturate(1000%) brightness(0.9);">✅</div>
+                <div>
+                    <div class="header">Digitally Signed</div>
+                    <div>By: ${name}</div>
+                </div>
+            `;
+            preview.title = `Digitally Signed\nBy: ${name}\nEmail: ${email}\nDate: ${dateStr}`;
+        }
+
+        // Update preview when inputs change
+        document.getElementById('signerName').addEventListener('input', updatePreviewInfo);
+        document.getElementById('signerEmail').addEventListener('input', updatePreviewInfo);
+
+        function updateSignButton() {
+            const btn = document.getElementById('signBtn');
+            const name = document.getElementById('signerName').value;
+            const email = document.getElementById('signerEmail').value;
+
+            if (!signaturePos) {
+                btn.disabled = true;
+                btn.textContent = 'Place Signature First';
+            } else if (!name || !email) {
+                btn.disabled = true;
+                btn.textContent = 'Enter Name & Email';
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'Sign PDF';
+            }
+        }
+
+        document.getElementById('signerName').addEventListener('input', updateSignButton);
+        document.getElementById('signerEmail').addEventListener('input', updateSignButton);
+
+        // Sign button
+        document.getElementById('signBtn').addEventListener('click', async () => {
+            if (!signFile || !signaturePos) return;
+
+            const btn = document.getElementById('signBtn');
+            btn.disabled = true;
+            btn.textContent = 'Signing...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', signFile);
+                formData.append('name', document.getElementById('signerName').value);
+                formData.append('email', document.getElementById('signerEmail').value);
+                formData.append('reason', document.getElementById('signReason').value || '');
+                formData.append('page', signaturePos.page);
+                formData.append('x', signaturePos.x);
+                formData.append('x', signaturePos.x);
+                formData.append('y', signaturePos.y);
+                formData.append('width', signaturePos.width);
+                formData.append('height', signaturePos.height);
+
+                const response = await fetch('/api/signature/quick-sign', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message);
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `signed_${signFile.name}`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                document.getElementById('signResult').classList.remove('hidden');
+
+            } catch (error) {
+                alert('Failed to sign: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign PDF';
+            }
+        });
+
+        // Drag Functionality for Signature
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        signaturePreview.addEventListener('mousedown', (e) => {
+            isDragging = true;
+
+            // Get canvas relative position
+            const rect = canvas.getBoundingClientRect();
+            const startX = e.clientX - rect.left;
+            const startY = e.clientY - rect.top;
+
+            const currentLeft = parseFloat(signaturePreview.style.left || 0);
+            const currentTop = parseFloat(signaturePreview.style.top || 0);
+
+            dragOffset.x = startX - currentLeft;
+            dragOffset.y = startY - currentTop;
+
+            // Disable transition for direct control during drag
+            signaturePreview.style.transition = 'none';
+
+            e.stopPropagation();
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const newLeft = x - dragOffset.x;
+            const newTop = y - dragOffset.y;
+
+            signaturePreview.style.left = newLeft + 'px';
+            signaturePreview.style.top = newTop + 'px';
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+
+            // Re-enable smooth transition
+            signaturePreview.style.transition = 'all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+
+            updateSignaturePosFromDrag();
+        });
+
+        function updateSignaturePosFromDrag() {
+            if (!pdfViewport) return;
+            const rect = canvas.getBoundingClientRect();
+
+            const visualX = parseFloat(signaturePreview.style.left || 0);
+            const visualY = parseFloat(signaturePreview.style.top || 0);
+
+            const width = 200 * signatureScale;
+            const height = 60 * signatureScale;
+
+            const pdfX = visualX * (pdfViewport.width / rect.width);
+            const pdfY = (rect.height - visualY) * (pdfViewport.height / rect.height);
+
+            signaturePos = {
+                page: currentPage,
+                x: pdfX,
+                y: pdfY,
+                width: width,
+                height: height
+            };
+
+            updateSignButton();
+        }
+
+        // Verify mode
+        const verifyUpload = document.getElementById('verifyUpload');
+        const verifyFileInput = document.getElementById('verifyFileInput');
+        verifyUpload.addEventListener('click', () => verifyFileInput.click());
+    </script>
+</body>
+
+</html>

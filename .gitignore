@@ -1,0 +1,8 @@
+.vercel
+node_modules
+dist
+temp
+logs
+backups
+Thumbs.db
+.DS_Store

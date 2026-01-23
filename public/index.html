@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple PDF Editor</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase Configuration -->
+    <meta name="supabase-url" content="https://kwdlmqlkeifpiohqydqp.supabase.co">
+    <meta name="supabase-anon-key" content="sb_publishable_w_Q-1EJhfWSysB30Btm2lg_uQnvKcil">
+
+    <!-- PDF Libraries -->
+    <script src="/lib/konva/konva.min.js"></script>
+    <script src="/lib/pdflib/pdf-lib.min.js"></script>
+    <script type="module">
+        // Set worker path relative to the public/lib directory
+        import * as pdfjsLib from '/lib/pdfjs/pdf.min.mjs';
+        window.pdfjsLib = pdfjsLib;
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs';
+    </script>
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links">
+                <!-- Clean nav - no dropdowns -->
+            </div>
+            <div class="nav-actions">
+                <a href="/contact.html" class="nav-item"
+                    style="color: #666; text-decoration: none; margin-right: 20px;">Contact Us</a>
+                <a href="/settings.html" id="accountLink" class="nav-item hidden"
+                    style="font-weight:bold; color: var(--primary-color); margin-right: 20px; text-decoration: none;">Account</a>
+                <button id="loginBtn" class="btn btn-primary" style="margin-left: 10px;">Login</button>
+                <button id="logoutBtn" class="btn btn-secondary hidden" style="margin-left: 10px;">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero-section" id="heroSection">
+        <h1 class="hero-title">AI Powered Document Intelligence</h1>
+        <p class="hero-subtitle">Smarter document editing, powered by intelligence</p>
+
+        <div class="upload-zone" id="dropZone">
+            <div class="upload-icon-container">
+                <img src="/icons/upload-doc.svg"
+                    onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTQgMmgyYTIgMiAwIDAgMSAyIDJ2MTRhMiAyIDAgMCAxLTIgMmgtNGwtMi0yIi8+PHBhdGggZD0iTTE0IDJ2NGg0Ii8+PHBhdGggZD0iTTEwIDl2OG00LTRsLTQtN2wtNCA3Ii8+PC9zdmc+'"
+                    alt="Upload" style="width: 48px; height: 48px; opacity: 0.6;">
+            </div>
+            <h2 class="upload-title">Drop document here or click to upload</h2>
+            <p class="upload-limits">Up to 100 MB</p>
+            <input type="file" id="fileInput"
+                accept=".pdf,.doc,.docx,.rtf,.ppt,.pptx,.jpg,.jpeg,.png,.jfif,.xls,.xlsx,.txt" hidden>
+        </div>
+
+        <!-- AI & Quick Tools Section -->
+        <!-- Quick Tools Tiles -->
+        <div class="hero-tools-section">
+            <h3 style="text-align: center; margin: 30px 0 20px; color: #333;">Quick Tools</h3>
+            <div class="hero-tiles-grid">
+                <a href="/edit-pdf.html" class="hero-tile hero-tile-modern" id="editPdfHeroTile"
+                    style="text-decoration: none; color: inherit;">
+                    <span class="tile-badge tile-badge-free">FREE</span>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/FreeEditPDF.png" alt="Edit PDF">
+                    </div>
+                    <span>Edit PDF</span>
+                </a>
+                <a href="/merge-files.html" class="hero-tile hero-tile-modern"
+                    style="text-decoration: none; color: inherit;">
+                    <span class="tile-badge tile-badge-free">FREE</span>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/FreeMergePDF.png" alt="Merge PDF">
+                    </div>
+                    <span>Merge PDF</span>
+                </a>
+                <a href="/combine-images.html" class="hero-tile hero-tile-modern"
+                    style="text-decoration: none; color: inherit;">
+                    <span class="tile-badge tile-badge-free">FREE</span>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/FreeCombineImages.png" alt="Combine Images">
+                    </div>
+                    <span>Combine Images to PDF</span>
+                </a>
+                <!-- Tile 2: Compare PDFs -->
+                <a href="/compare-pdfs.html" class="hero-tile hero-tile-modern"
+                    style="text-decoration: none; color: inherit;">
+                    <span class="tile-badge tile-badge-free">FREE</span>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/FreeComparePDFs.png" alt="Compare PDFs">
+                    </div>
+                    <span>Compare PDFs</span>
+                </a>
+                <a href="/compress-security.html" class="hero-tile hero-tile-modern"
+                    style="text-decoration: none; color: inherit;">
+                    <span class="tile-badge tile-badge-free">FREE</span>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/FreeCompressSecurity.png" alt="Compress & Security">
+                    </div>
+                    <span>Compress & Security</span>
+                </a>
+                <a href="/ai-features.html" class="hero-tile hero-tile-premium" id="aiFeaturesHeroTile"
+                    style="text-decoration: none; color: inherit;">
+                    <div class="tile-badge-ribbon" style="background: #8e44ad;">PRO</div>
+                    <div class="hero-tile-icon">
+                        <img src="/icons/AIFeatures.png" alt="AI Features">
+                    </div>
+                    <span>AI Features</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full Editor View (Hidden by default) -->
+    <section class="full-editor-section hidden" id="fullEditorSection">
+        <header class="fe-header">
+            <div class="fe-toolbar-left">
+                <button class="tool-icon-btn" id="feBackBtn" title="Back">←</button>
+                <button class="tool-icon-btn active" title="Thumbnails">⊞</button>
+                <button class="tool-icon-btn" title="Pointer">↖</button>
+            </div>
+            <div class="fe-toolbar-center">
+                <button class="tool-btn" id="feAddTextBtn"><span class="icon">T</span> Add Text</button>
+                <button class="tool-btn" id="feEditTextBtn"><span class="icon">✎</span> Edit text</button>
+                <button class="tool-btn" id="feRedactBtn"><span class="icon">⌫</span> Redact</button>
+                <button class="tool-btn"><span class="icon">✐</span> Pencil</button>
+                <button class="tool-btn"><span class="icon">A</span> Highlight</button>
+                <button class="tool-btn" id="feShapesBtn"><span class="icon">▢</span> Shapes</button>
+                <button class="tool-btn" id="feImageBtn"><span class="icon">🖼️</span> Image</button>
+                <button class="tool-btn" id="feLinkBtn"><span class="icon">🔗</span> Link</button>
+                <button class="tool-btn"><span class="icon">✍️</span> Sign</button>
+            </div>
+            <div class="fe-toolbar-right">
+                <button class="btn-secondary" id="feRevertBtn"
+                    style="margin-right: 10px; background-color: #666; color: white;">Revert to Original</button>
+                <button class="btn-primary" id="feSaveBtn" style="margin-right: 10px;">Save & Download</button>
+                <!-- <button class="tool-icon-btn" title="Search">🔍</button> -->
+                <!-- <button class="tool-icon-btn" title="Comments">💬</button> -->
+                <button class="tool-icon-btn" title="View Options">⚙️</button>
+            </div>
+        </header>
+
+        <div class="fe-body">
+            <aside class="fe-sidebar" id="feSidebar">
+                <!-- Thumbnails will go here -->
+            </aside>
+            <div class="fe-main-canvas" id="feMainCanvas">
+                <!-- Main PDF rendering area -->
+            </div>
+
+            <aside class="fe-property-sidebar hidden" id="fePropertySidebar">
+                <h3>Style</h3>
+
+                <div class="prop-group" id="propRedactGroup" style="display: none;">
+                    <label>Redaction Color</label>
+                    <div class="prop-row color-palette">
+                        <div class="color-swatch active" data-color="#000000" style="background-color: #000000;"
+                            title="Black"></div>
+                        <div class="color-swatch" data-color="#ffffff"
+                            style="background-color: #ffffff; border: 1px solid #ccc;" title="White"></div>
+                        <div class="color-swatch" data-color="#ff0000" style="background-color: #ff0000;" title="Red">
+                        </div>
+                        <div class="color-swatch" data-color="#0000ff" style="background-color: #0000ff;" title="Blue">
+                        </div>
+                        <div class="color-swatch" data-color="#ffff00" style="background-color: #ffff00;"
+                            title="Yellow"></div>
+                    </div>
+                </div>
+
+                <div class="prop-group" id="propShapesGroup" style="display: none;">
+                    <label>Shape</label>
+                    <div class="prop-row shape-selector">
+                        <button class="shape-btn active" data-shape="line" title="Line">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2" />
+                            </svg>
+                            <span>Line</span>
+                        </button>
+                        <button class="shape-btn" data-shape="arrow" title="Arrow">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2" />
+                                <polyline points="14,4 20,4 20,10" stroke="currentColor" stroke-width="2" fill="none" />
+                            </svg>
+                            <span>Arrow</span>
+                        </button>
+                        <button class="shape-btn" data-shape="rect" title="Box">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"
+                                    fill="none" />
+                            </svg>
+                            <span>Box</span>
+                        </button>
+                        <button class="shape-btn" data-shape="circle" title="Circle">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none" />
+                            </svg>
+                            <span>Circle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="prop-group" id="propTextStyleGroup">
+                    <label>Text style</label>
+                    <div class="prop-row">
+                        <select id="propFontFamily" class="prop-input">
+                            <option value="Helvetica">Helvetica</option>
+                            <option value="Times New Roman">Times</option>
+                            <option value="Courier New">Courier</option>
+                            <option value="Arial">Arial</option>
+                        </select>
+                        <input type="number" id="propFontSize" class="prop-input" style="width: 60px"
+                            list="fontSizeList" value="16">
+                        <datalist id="fontSizeList">
+                            <option value="12"></option>
+                            <option value="14"></option>
+                            <option value="16"></option>
+                            <option value="18"></option>
+                            <option value="20"></option>
+                            <option value="24"></option>
+                            <option value="36"></option>
+                            <option value="48"></option>
+                            <option value="60"></option>
+                            <option value="72"></option>
+                        </datalist>
+                    </div>
+                    <div class="prop-row icon-row">
+                        <button id="propBold" class="prop-btn" title="Bold"><b>B</b></button>
+                        <button id="propItalic" class="prop-btn" title="Italic"><i>I</i></button>
+                        <button id="propUnderline" class="prop-btn" title="Underline"><u>U</u></button>
+                    </div>
+                    <div class="prop-row icon-row">
+                        <button id="propAlignLeft" class="prop-btn" title="Align Left">Left</button>
+                        <button id="propAlignCenter" class="prop-btn" title="Align Center">Center</button>
+                        <button id="propAlignRight" class="prop-btn" title="Align Right">Right</button>
+                    </div>
+                </div>
+
+                <div class="prop-group" id="propThicknessGroup" class="hidden">
+                    <label>Thickness</label>
+                    <div class="prop-row">
+                        <input type="range" id="propStrokeWidth" min="1" max="20" value="3" class="prop-range">
+                        <span id="propStrokeWidthVal">3px</span>
+                    </div>
+                </div>
+
+                <div class="prop-group" id="propColorGroup">
+                    <label>Color</label>
+                    <div class="prop-colors" id="propColorPalette">
+                        <div class="color-swatch active" data-color="#000000" style="background-color: #000000;">
+                        </div>
+                        <div class="color-swatch" data-color="#ff0000" style="background-color: #ff0000;"></div>
+                        <div class="color-swatch" data-color="#00ff00" style="background-color: #00ff00;"></div>
+                        <div class="color-swatch" data-color="#0000ff" style="background-color: #0000ff;"></div>
+                        <div class="color-swatch" data-color="#ffff00" style="background-color: #ffff00;"></div>
+                        <!-- Yellow -->
+                        <div class="color-swatch" data-color="#df4b26" style="background-color: #df4b26;"></div>
+                        <!-- Red-Orange -->
+                    </div>
+                </div>
+
+                <div class="prop-group" id="propBackgroundGroup">
+                    <label>Background (Redaction)</label>
+                    <input type="color" id="propBackgroundColor" class="prop-input" value="#ffffff"
+                        title="Pick background color to match document">
+                </div>
+            </aside>
+        </div>
+
+        <div class="fe-bottom-bar">
+            <div class="fe-page-nav">
+                <button class="nav-btn" id="prevPageBtn">∧</button>
+                <span id="pageIndicator">1 / 1</span>
+                <button class="nav-btn" id="nextPageBtn">∨</button>
+            </div>
+            <!-- Zoom controls use CSS transform (like browser zoom) -->
+            <div class="fe-zoom-controls">
+                <button class="zoom-btn" id="zoomOutBtn">-</button>
+                <span id="zoomLevel">100%</span>
+                <button class="zoom-btn" id="zoomInBtn">+</button>
+            </div>
+        </div>
+    </section>
+    </section>
+
+    <!-- Signature Modal -->
+    <div id="signatureModal" class="modal-overlay hidden">
+        <div class="modal-content signature-modal">
+            <div class="modal-header">
+                <h2>Add Signature</h2>
+                <button id="closeSignatureModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="signature-tabs">
+                    <button class="tab-btn active" data-tab="draw">Draw</button>
+                    <button class="tab-btn" data-tab="image">Image</button>
+                    <button class="tab-btn" data-tab="type">Type</button>
+                </div>
+
+                <div class="signature-workspace">
+                    <div class="color-picker-row">
+                        <span class="color-dot active" data-color="#000000" style="background: black;"></span>
+                        <span class="color-dot" data-color="#0000FF" style="background: #0066FF;"></span>
+                        <span class="color-dot" data-color="#6600CC" style="background: #6600CC;"></span>
+                    </div>
+
+                    <div id="sigDrawTab" class="tab-content active">
+                        <div class="signature-pad-container">
+                            <canvas id="signaturePad" width="600" height="200"></canvas>
+                            <div class="signature-placeholder">Sign here</div>
+                        </div>
+                        <button id="clearSignatureBtn" class="text-btn">Clear Signature</button>
+                    </div>
+
+                    <div id="sigImageTab" class="tab-content">
+                        <div class="image-upload-area">
+                            <div class="upload-placeholder">
+                                <span>Upload Image</span>
+                                <input type="file" id="sigImageInput" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sigTypeTab" class="tab-content">
+                        <input type="text" id="sigTypeInput" placeholder="Type your signature"
+                            class="signature-type-input">
+                        <div class="type-preview" id="sigTypePreview"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelSignatureBtn" class="btn-secondary">Cancel</button>
+                <button id="addSignatureBtn" class="btn-primary">Done</button>
+            </div>
+        </div>
+    </div>
+    </main>
+
+    <!-- Merge PDF Modal -->
+    <div id="mergeModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header" style="padding: 20px 24px; border-bottom: 1px solid #eee;">
+                <h2 style="margin: 0; font-size: 22px;">Merge Files into PDF</h2>
+                <button class="modal-close" id="closeMergeModal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <div id="mergeDropZone" class="merge-drop-zone" style="
+                    border: 2px dashed #0096fd;
+                    border-radius: 12px;
+                    padding: 40px 20px;
+                    text-align: center;
+                    cursor: pointer;
+                    background: #f8fafc;
+                    transition: all 0.2s;
+                    margin-bottom: 20px;
+                ">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📎</div>
+                    <p style="margin: 0; font-size: 16px; color: #666;">
+                        <strong>Click to add files</strong> or drag and drop<br>
+                        <span style="font-size: 13px; color: #999;">PDF, Images (PNG, JPG), or TXT files</span>
+                    </p>
+                    <input type="file" id="mergeFileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.txt" hidden>
+                </div>
+
+                <div id="mergeFileList" style="
+                    max-height: 250px;
+                    overflow-y: auto;
+                    margin-bottom: 20px;
+                ">
+                    <p class="empty-message" style="text-align: center; color: #999;">No files added yet</p>
+                </div>
+            </div>
+            <div class="modal-footer"
+                style="padding: 16px 24px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 12px;">
+                <button class="btn-secondary" id="cancelMergeBtn"
+                    onclick="document.getElementById('mergeModal').classList.add('hidden')">Cancel</button>
+                <button class="btn-primary" id="doMergeBtn" style="min-width: 120px;">Merge Files</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal hidden" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);">
+        <div class="modal-content password-modal-content">
+            <!-- Close button absolutely positioned -->
+            <button class="modal-close" id="closeLoginModal"
+                style="position: absolute; top: 15px; right: 15px;">&times;</button>
+
+            <div class="lock-icon-container">
+                <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+
+            <h3 class="password-modal-title" style="text-align: center; margin-bottom: 24px;">Welcome Back</h3>
+
+            <div class="modal-body" style="padding: 0;">
+                <!-- Google OAuth Button -->
+                <button id="googleLoginBtn" class="btn-oauth"
+                    style="width: 100%; padding: 12px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 12px; background: white; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.2s;">
+                    <svg width="20" height="20" viewBox="0 0 48 48">
+                        <path fill="#EA4335"
+                            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4"
+                            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                        <path fill="#FBBC05"
+                            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853"
+                            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    </svg>
+                    Continue with Google
+                </button>
+
+                <div style="display: flex; align-items: center; margin: 20px 0;">
+                    <div style="flex: 1; height: 1px; background: #eee;"></div>
+                    <span style="padding: 0 12px; color: #999; font-size: 13px;">OR</span>
+                    <div style="flex: 1; height: 1px; background: #eee;"></div>
+                </div>
+
+                <!-- Email/Password Form -->
+                <form id="emailLoginForm">
+                    <div style="margin-bottom: 16px;">
+                        <input type="email" id="loginEmail" required autocomplete="username" placeholder="Email address"
+                            class="password-modal-input">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            placeholder="Password" class="password-modal-input">
+                    </div>
+                    <button type="submit" class="btn-unlock" style="width: 100%; margin-bottom: 16px;">
+                        Sign In
+                    </button>
+                </form>
+
+                <p style="text-align: center; margin-top: 0; font-size: 14px; color: #666;">
+                    Don't have an account?
+                    <a href="#" id="showSignupLink"
+                        style="color: #5b4ddb; text-decoration: none; font-weight: 500;">Sign up</a>
+                </p>
+
+                <!-- Signup Form (hidden by default) -->
+                <form id="emailSignupForm" class="hidden">
+                    <div style="margin-bottom: 16px;">
+                        <input type="email" id="signupEmail" required autocomplete="username"
+                            placeholder="Email address" class="password-modal-input">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password"
+                            placeholder="Create password" class="password-modal-input">
+                    </div>
+                    <button type="submit" class="btn-unlock" style="width: 100%; margin-bottom: 16px;">
+                        Create Account
+                    </button>
+                    <p style="text-align: center; margin-top: 0; font-size: 14px; color: #666;">
+                        Already have an account?
+                        <a href="#" id="showLoginLink"
+                            style="color: #5b4ddb; text-decoration: none; font-weight: 500;">Sign in</a>
+                    </p>
+                </form>
+
+                <div id="authMessage"
+                    style="margin-top: 16px; padding: 10px; border-radius: 6px; display: none; font-size: 14px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal (Custom UI) -->
+    <div id="passwordModal" class="modal hidden" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);">
+        <div class="modal-content password-modal-content">
+            <div class="lock-icon-container">
+                <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    <path d="M12 15v2"></path>
+                    <circle cx="12" cy="16" r="1"></circle>
+                </svg>
+            </div>
+
+            <h3 class="password-modal-title">Password Required</h3>
+
+            <p class="password-modal-text">
+                You have to unlock this document to view it. Please enter the password in the field below.
+            </p>
+
+            <form id="passwordModalForm" onsubmit="event.preventDefault();">
+                <div class="password-input-group">
+                    <input type="password" id="modalPasswordInput" class="password-modal-input" placeholder=""
+                        autocomplete="off" autofocus>
+                </div>
+
+                <div class="password-modal-footer">
+                    <button type="submit" id="modalUnlockBtn" class="btn-unlock">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Load app logic as module -->
+    <script type="module" src="js/main.js"></script>
+    <!-- Legacy app.js removed/commented out -->
+    <!-- <script src="app.js"></script> -->
+</body>
+
+</html>

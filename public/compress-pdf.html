@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compress PDF - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module">
+        import * as pdfjsLib from '/lib/pdfjs/pdf.min.mjs';
+        window.pdfjsLib = pdfjsLib;
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs';
+    </script>
+    <script src="/lib/pdflib/pdf-lib.min.js"></script>
+    <style>
+        .page-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .upload-zone {
+            border: 3px dashed #0096fd;
+            border-radius: 16px;
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f8fafc 0%, #e8f4fd 100%);
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+
+        .upload-zone:hover {
+            border-color: #0077cc;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d0e8fa 100%);
+        }
+
+        .upload-zone .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .file-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .file-info .filename {
+            font-weight: 600;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .file-info .filesize {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .options-section {
+            margin-bottom: 24px;
+        }
+
+        .options-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .quality-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .quality-option {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .quality-option:hover {
+            border-color: #0096fd;
+        }
+
+        .quality-option.selected {
+            border-color: #0096fd;
+            background: #e8f4fd;
+        }
+
+        .quality-option .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .quality-option .name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .quality-option .desc {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0096fd, #0077cc);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 150, 253, 0.4);
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 24px;
+            padding: 20px;
+            background: #e8fdf0;
+            border-radius: 12px;
+            border: 2px solid #00cc66;
+        }
+
+        .result-section h3 {
+            margin: 0 0 12px 0;
+            color: #00aa55;
+        }
+
+        .size-comparison {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .size-box {
+            flex: 1;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .size-box .label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .size-box .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .size-arrow {
+            font-size: 24px;
+            color: #00cc66;
+        }
+
+        .savings-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #00cc66;
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-actions">
+                <a href="/compress-security.html" style="color: #666; text-decoration: none; margin-right: 20px;">← Back
+                    to PDF Security Tools</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <div class="icon">📦</div>
+            <h1>Compress PDF</h1>
+            <p>Reduce PDF file size while maintaining quality</p>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+            <div class="icon">📄</div>
+            <p><strong>Click to upload PDF</strong> or drag and drop</p>
+            <span>Max file size: 50MB</span>
+            <input type="file" id="fileInput" accept="application/pdf" hidden>
+        </div>
+
+        <div class="file-info hidden" id="fileInfo">
+            <div class="filename" id="filename">document.pdf</div>
+            <div class="filesize">Original size: <span id="originalSize">0 KB</span></div>
+        </div>
+
+        <div class="options-section">
+            <label>Compression Quality</label>
+            <div class="quality-options">
+                <div class="quality-option" data-quality="low">
+                    <div class="icon">🗜️</div>
+                    <div class="name">Maximum</div>
+                    <div class="desc">Smallest file</div>
+                </div>
+                <div class="quality-option selected" data-quality="medium">
+                    <div class="icon">⚖️</div>
+                    <div class="name">Balanced</div>
+                    <div class="desc">Recommended</div>
+                </div>
+                <div class="quality-option" data-quality="high">
+                    <div class="icon">✨</div>
+                    <div class="name">Quality</div>
+                    <div class="desc">Best quality</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="action-btn" id="compressBtn" disabled>Compress PDF</button>
+
+        <div class="result-section hidden" id="result">
+            <h3>✅ Compression Complete!</h3>
+            <div class="size-comparison">
+                <div class="size-box">
+                    <div class="label">Original</div>
+                    <div class="value" id="resultOriginal">2.4 MB</div>
+                </div>
+                <div class="size-arrow">→</div>
+                <div class="size-box">
+                    <div class="label">Compressed</div>
+                    <div class="value" id="resultCompressed">1.2 MB</div>
+                </div>
+            </div>
+            <div class="savings-badge" id="savingsBadge">50% smaller</div>
+        </div>
+    </main>
+
+    <script type="module">
+        let selectedFile = null;
+        let selectedQuality = 'medium';
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const compressBtn = document.getElementById('compressBtn');
+        const result = document.getElementById('result');
+
+        // Upload handling
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFile);
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#00cc66';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = '#0096fd';
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#0096fd';
+            if (e.dataTransfer.files[0]?.type === 'application/pdf') {
+                handleFile({ target: { files: e.dataTransfer.files } });
+            }
+        });
+
+        function handleFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            selectedFile = file;
+            document.getElementById('filename').textContent = file.name;
+            document.getElementById('originalSize').textContent = formatSize(file.size);
+            fileInfo.classList.remove('hidden');
+            compressBtn.disabled = false;
+            result.classList.add('hidden');
+        }
+
+        // Quality selection
+        document.querySelectorAll('.quality-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.quality-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedQuality = opt.dataset.quality;
+            });
+        });
+
+        // Compress
+        compressBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            compressBtn.disabled = true;
+            compressBtn.textContent = 'Compressing...';
+
+            try {
+                const qualitySettings = { low: 0.3, medium: 0.5, high: 0.7 };
+                const scaleSettings = { low: 0.7, medium: 0.85, high: 1.0 };
+                const jpegQuality = qualitySettings[selectedQuality];
+                const scaleFactor = scaleSettings[selectedQuality];
+
+                const arrayBuffer = await selectedFile.arrayBuffer();
+                const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const numPages = pdfDoc.numPages;
+                const newPdfDoc = await PDFLib.PDFDocument.create();
+
+                for (let i = 1; i <= numPages; i++) {
+                    compressBtn.textContent = `Compressing... (${i}/${numPages})`;
+                    const page = await pdfDoc.getPage(i);
+                    const viewport = page.getViewport({ scale: scaleFactor });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    const jpegDataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+                    const jpegImage = await newPdfDoc.embedJpg(jpegDataUrl);
+                    const newPage = newPdfDoc.addPage([jpegImage.width, jpegImage.height]);
+                    newPage.drawImage(jpegImage, { x: 0, y: 0, width: jpegImage.width, height: jpegImage.height });
+                }
+
+                const compressedBytes = await newPdfDoc.save();
+                showResult(selectedFile.size, compressedBytes.length);
+
+                const blob = new Blob([compressedBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `compressed_${selectedFile.name}`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+            } catch (error) {
+                alert('Failed to compress: ' + error.message);
+            } finally {
+                compressBtn.disabled = false;
+                compressBtn.textContent = 'Compress PDF';
+            }
+        });
+
+        function showResult(original, compressed) {
+            result.classList.remove('hidden');
+            document.getElementById('resultOriginal').textContent = formatSize(original);
+            document.getElementById('resultCompressed').textContent = formatSize(compressed);
+            const savedPercent = Math.round((1 - compressed / original) * 100);
+            const badge = document.getElementById('savingsBadge');
+            badge.textContent = savedPercent > 0 ? `${savedPercent}% smaller` : 'No size reduction';
+            badge.style.background = savedPercent > 0 ? '#00cc66' : '#888';
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+    </script>
+</body>
+
+</html>

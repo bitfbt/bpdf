@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Security Tools - Beyond PDF</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .tools-container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .tools-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .tools-header h1 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .tools-header p {
+            color: #666;
+            font-size: 18px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .tool-tile {
+            background: white;
+            border: 2px solid #e8e8e8;
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-tile:hover {
+            border-color: #0096fd;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 150, 253, 0.15);
+        }
+
+        .tool-tile .tile-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d0e8fa 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .tool-tile h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin: 0 0 10px 0;
+        }
+
+        .tool-tile p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .tool-tile .arrow {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #ccc;
+            transition: all 0.2s;
+        }
+
+        .tool-tile:hover .arrow {
+            color: #0096fd;
+            transform: translateY(-50%) translateX(4px);
+        }
+
+        .tool-tile .badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #00cc66;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            text-decoration: none;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            color: #0096fd;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <nav class="navbar">
+            <a href="/" class="nav-brand">
+                <img src="/icons/logo.png" alt="Beyond PDF Logo" class="nav-logo">
+                <span class="nav-brand-text">Beyond PDF</span>
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-actions">
+                <a href="/" class="back-link">← Back to Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="tools-container">
+        <div class="tools-header">
+            <h1>🔒 PDF Security Tools</h1>
+            <p>Compress, sign, and secure your PDF documents</p>
+        </div>
+
+        <div class="tools-grid">
+            <a href="/compress-pdf.html" class="tool-tile">
+                <div class="tile-icon">📦</div>
+                <h3>Compress PDF</h3>
+                <p>Reduce PDF file size while maintaining quality. Perfect for email attachments and faster sharing.</p>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="/digital-signature.html" class="tool-tile">
+                <span class="badge">New</span>
+                <div class="tile-icon">🔐</div>
+                <h3>Digital Signature</h3>
+                <p>Sign PDFs with cryptographic signatures or verify existing signatures for authenticity.</p>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="/password-protect.html" class="tool-tile">
+                <span class="badge">New</span>
+                <div class="tile-icon">🔒</div>
+                <h3>Password Protect</h3>
+                <p>Add password protection to your PDFs to restrict access and prevent unauthorized viewing.</p>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="/unlock-pdf.html" class="tool-tile">
+                <span class="badge">New</span>
+                <div class="tile-icon">🔓</div>
+                <h3>Unlock PDF</h3>
+                <p>Remove password protection from PDFs when you have the authorized password.</p>
+                <span class="arrow">→</span>
+            </a>
+        </div>
+    </main>
+</body>
+
+</html>

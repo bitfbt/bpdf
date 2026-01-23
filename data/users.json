@@ -1,0 +1,29 @@
+[
+  {
+    "userId": "auth0|695450425b43643b132002df",
+    "email": "",
+    "name": "",
+    "subscriptionPlan": "day",
+    "subscriptionExpiresAt": "2026-01-01T07:01:57.215Z",
+    "createdAt": "2025-12-31T07:01:57.217Z",
+    "updatedAt": "2025-12-31T07:01:57.217Z"
+  },
+  {
+    "userId": "auth0|69548cbbc08232af729f6409",
+    "email": "",
+    "name": "",
+    "subscriptionPlan": "day",
+    "subscriptionExpiresAt": "2026-01-01T07:08:07.031Z",
+    "createdAt": "2025-12-31T07:08:07.031Z",
+    "updatedAt": "2025-12-31T07:08:07.031Z"
+  },
+  {
+    "userId": "f035ae18-08c9-448c-8745-270a1a926983",
+    "email": "bhawana.tomar@gmail.com",
+    "name": "Dev User",
+    "subscriptionPlan": "pro_monthly",
+    "subscriptionExpiresAt": "2026-02-08T06:35:18.161Z",
+    "createdAt": "2026-01-01T17:31:59.827Z",
+    "updatedAt": "2026-01-09T06:35:18.161Z"
+  }
+]
