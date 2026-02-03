@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.vscode
+.vercel
+backups
+temp
+logs
+uploads
+.env
+Dockerfile
+.dockerignore
+implementation_plan.md
+task.md
+walkthrough.md
