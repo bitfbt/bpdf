@@ -6,33 +6,34 @@ import { StorageConfig, isSupabaseMode, isLocalMode } from '../config/storage.co
 
 // JWT Strategy - supports both Supabase and local development
 
+const jwksRsa = require('jwks-rsa');
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
     private supabase;
 
     constructor() {
-        // For local mode, use a dummy secret (auth not enforced in dev)
-        // For Supabase mode, use the actual JWT secret
-        const jwtSecret = isLocalMode()
-            ? 'local-dev-secret-key-not-for-production'
-            : (process.env.SUPABASE_JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'fallback');
+        const isLocal = isLocalMode();
+        // Cognito Configuration
+        const cognitoAuthority = `https://cognito-idp.${process.env.AWS_REGION}.amazonaws.com/${process.env.COGNITO_USER_POOL_ID}`;
 
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-            ignoreExpiration: isLocalMode(), // Ignore expiration in local dev
-            secretOrKey: jwtSecret,
-            algorithms: ['HS256'],
+            ignoreExpiration: isLocal,
+            // If Local: use dummy secret.
+            // If Cloud (Cognito): use JWKS (dynamic keys from AWS)
+            secretOrKeyProvider: isLocal ? undefined : jwksRsa.passportJwtSecret({
+                cache: true,
+                rateLimit: true,
+                jwksRequestsPerMinute: 5,
+                jwksUri: `${cognitoAuthority}/.well-known/jwks.json`,
+            }),
+            secretOrKey: isLocal ? 'local-dev-secret-key-not-for-production' : undefined,
+            algorithms: ['RS256'], // Cognito uses RS256
+            issuer: isLocal ? undefined : cognitoAuthority,
         });
 
-        if (isSupabaseMode()) {
-            const supabaseUrl = process.env.SUPABASE_URL || StorageConfig.supabase.url;
-            this.supabase = createClient(
-                supabaseUrl,
-                process.env.SUPABASE_SERVICE_ROLE_KEY || StorageConfig.supabase.serviceRoleKey
-            );
-        }
-
-        console.log(`JwtStrategy: Initialized (mode: ${StorageConfig.mode})`);
+        console.log(`JwtStrategy: Initialized (mode: ${isLocal ? 'LOCAL' : 'COGNITO'})`);
     }
 
     async validate(payload: any) {
