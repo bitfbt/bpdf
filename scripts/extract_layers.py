@@ -123,10 +123,11 @@ def extract_layers(input_path, output_dir):
                         r.x1 += 1
                         r.y1 += 1
                         
-                        # REDACTION STRATEGY:
-                        # We MUST use fill=False to ensure we don't paint a white box over background images.
-                        # We just want to remove the text content.
-                        page.add_redact_annot(r, fill=False)
+                        # fill=False was causing issues? try fill=None (default is None)
+                        # We want it TRANSPARENT. passing nothing or None is correct.
+                        # But some versions might need explicit handling. 
+                        # To trigger content removal, we just need the annot.
+                        page.add_redact_annot(r)
 
         # SVG Generation for Hybrid Virtual Layer
         # Strategy: Redact text from the page object directly before SVG export.

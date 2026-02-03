@@ -19,6 +19,9 @@ export class PdfController {
         }
 
         try {
+            console.log('Received PDF Generation Request. Filename:', body.filename);
+            console.log('Annotations Payload:', JSON.stringify(body.annotations, null, 2));
+
             const pdfBytes = await this.pdfService.modifyPdf(body.filename, body.annotations || []);
 
             res.set({

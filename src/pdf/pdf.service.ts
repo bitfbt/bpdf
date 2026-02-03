@@ -57,9 +57,15 @@ export class PdfService {
                 const { execSync } = require('child_process');
 
                 // Ensure paths are quoted to handle spaces
-                const pythonCmd = `python "${scriptPath}" "${currentPdfPath}" "${pythonOutputPath}" "${jsonPath}"`;
+                // Use -u for unbuffered output to capture print statements
+                const pythonCmd = `python -u "${scriptPath}" "${currentPdfPath}" "${pythonOutputPath}" "${jsonPath}"`;
 
-                execSync(pythonCmd);
+                console.log('PdfService: Executing Python command...');
+                // Capture stdout/stderr to see debug prints
+                const pythonOutput = execSync(pythonCmd, { encoding: 'utf8' });
+                console.log('----- PYTHON OUTPUT START -----');
+                console.log(pythonOutput);
+                console.log('----- PYTHON OUTPUT END -----');
 
                 if (fs.existsSync(pythonOutputPath)) {
                     // Update current path to point to the modified file

@@ -81,7 +81,25 @@ export class UIManager {
         this.feSaveBtn = document.getElementById('feSaveBtn');
         if (this.feSaveBtn) {
             this.feSaveBtn.addEventListener('click', () => {
-                eventBus.emit('save-triggered');
+                const btn = this.feSaveBtn;
+                const originalText = btn.innerHTML;
+
+                // Show Loading State
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                btn.disabled = true;
+                btn.style.cursor = 'wait';
+
+                // Wait 500ms to ensure any pending text edits (blur events) complete
+                setTimeout(() => {
+                    eventBus.emit('save-triggered');
+
+                    // Reset button state after a short delay (enough for download to start)
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        btn.style.cursor = 'pointer';
+                    }, 3000);
+                }, 500);
             });
         }
 

@@ -32,18 +32,18 @@ def edit_pdf(input_path, output_path, changes_json_path):
             # 1. Redaction
             rbox = change.get('redactionBox')
             if rbox:
-                # Backend Redaction: Coord Logic
-                # "originalPatchX/Y" from Frontend are NATIVE PDF Coords (unscaled).
-                # So we do NOT divide by scale here.
-                rx = rbox['x']
-                ry = rbox['y']
-                rw = rbox['width']
-                rh = rbox['height']
+                # Convert Konva (scaled) coords to PDF (unscaled) coords
+                rx = rbox['x'] / scale
+                ry = rbox['y'] / scale
+                rw = rbox['width'] / scale
+                rh = rbox['height'] / scale
                 
                 # Create rect
                 rect = fitz.Rect(rx, ry, rx + rw, ry + rh)
                 
                 # Add Redaction
+                # If backgroundColor is provided (Legacy Mode), fill with it.
+                # If None (Seamless Mode), fill=None (Transparent) and preserve images.
                 bg_color_str = change.get('backgroundColor')
                 fill_color = None
                 
@@ -60,15 +60,21 @@ def edit_pdf(input_path, output_path, changes_json_path):
                     except:
                         pass # Fallback to None
                 
-                # Apply (fill=Color or Transparent)
+                # fill=False means transparent redaction (just removes content)
+                # If fill_color is None, we must pass False to avoid default white.
                 if fill_color is None:
                     page.add_redact_annot(rect, fill=False)
                 else:
                     page.add_redact_annot(rect, fill=fill_color)
                 
-                # Sanitize text under the box
+                # images=0, graphics=0 -> Be conservative, only remove text?
+                # Actually, standard redaction removes everything. 
+                # But for 'Moving Text', we want to keep background.
+                # images=0 means "Do not redact images".
+                # graphics=0 means "Do not redact line art".
+                # So only text is removed.
                 page.apply_redactions(images=0, graphics=0)
-
+                print(f"Applied redaction on page {page_num+1} (Fill: {fill_color})")
 
             # 2. Insert New Text
             text = change.get('text', '')
@@ -81,6 +87,8 @@ def edit_pdf(input_path, output_path, changes_json_path):
                     'Helvetica': 'helv'
                 }
                 font_family = change.get('fontFamily', 'Helvetica')
+                font_style = change.get('fontStyle', '') or '' # Ensure string
+                
                 # Simple loose matching
                 if 'times' in font_family.lower() or 'serif' in font_family.lower():
                     font_code = 'tiro'
@@ -89,37 +97,40 @@ def edit_pdf(input_path, output_path, changes_json_path):
                 else:
                     font_code = 'helv'
                 
-                if 'bold' in change.get('fontStyle', ''):
+                if 'bold' in font_style.lower():
                     font_code += 'b'
-                if 'italic' in change.get('fontStyle', ''):
+                if 'italic' in font_style.lower():
                     font_code += 'i'
                 
                 fontsize = change.get('fontSize', 12) / scale
                 
                 # Position Calculation
-                # Konva X,Y is Top-Left of text box
                 tx = change['x'] / scale
                 ty = change['y'] / scale
                 
-                # fitz.insert_text expects point to be the baseline start
+                # fitz.insert_text expects point to be the baseline
                 insertion_point = (tx, ty + fontsize)
 
-                # Color: Parse 'color' from Konva (Hex or Name)
+                # Color: Handle Hex or RGB
+                color_val = change.get('color', '#000000')
                 color = (0, 0, 0)
-                c_str = change.get('color')
-                if c_str:
-                     try:
-                        if c_str.startswith('#'):
-                             h = c_str.lstrip('#')
-                             if len(h) == 6:
-                                color = tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
-                        elif c_str.startswith('rgb'):
-                             parts = c_str.replace('rgb(','').replace(')','').split(',')
-                             if len(parts) == 3:
-                                 color = tuple(int(p)/255 for p in parts)
-                     except:
-                        pass # Default black
+                try:
+                    if color_val.startswith('#'):
+                        h = color_val.lstrip('#')
+                        if len(h) == 6:
+                            color = tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
+                    elif color_val.startswith('rgb'):
+                        parts = color_val.replace('rgb(','').replace(')','').split(',')
+                        if len(parts) == 3:
+                            color = tuple(int(p)/255 for p in parts)
+                except:
+                   pass
 
+                print(f"DEBUG: Inserting '{text[:10]}...' Font: {font_code} (Style: {font_style}) Color: {color} at {insertion_point}")
+                
+                print(f"DEBUG: Inserting '{text[:10]}...' Font: {font_code} (Style: {font_style}) Color: {color} at {insertion_point}")
+                sys.stdout.flush()
+                
                 try:
                     page.insert_text(
                         insertion_point, 
@@ -130,7 +141,21 @@ def edit_pdf(input_path, output_path, changes_json_path):
                     )
                     print(f"Inserted text on page {page_num+1}: {text[:20]}...")
                 except Exception as e:
-                    print(f"Error inserting text: {e}")
+                    print(f"Error inserting text with font {font_code}: {e}")
+                    sys.stdout.flush()
+                    # Fallback to Helvetica if specialized font fails
+                    try:
+                        print(f"Attempting fallback to Helvetica...")
+                        page.insert_text(
+                            insertion_point, 
+                            text, 
+                            fontsize=fontsize, 
+                            fontname="helv",
+                            color=color
+                        )
+                        print(f"Fallback insertion successful.")
+                    except Exception as e2:
+                        print(f"Critical error: Fallback insertion also failed: {e2}")
 
     try:
         doc.save(output_path)

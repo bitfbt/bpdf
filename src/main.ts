@@ -12,7 +12,7 @@ async function bootstrap() {
     // Enable CORS if needed, though for same-origin serving it's locally fine
     app.enableCors();
 
-    const port = 3001;
+    const port = 3002;
     await app.listen(port);
     console.log(`Application is running on: http://localhost:${port}`);
 }
